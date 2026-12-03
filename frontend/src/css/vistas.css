@@ -9,7 +9,7 @@
   display: flex; align-items: flex-start; justify-content: flex-end;
 }
 .rs-cover-word { font-family: var(--rs-font-display); font-weight: 900; font-size: 5.5rem; line-height: 0.8; letter-spacing: -0.05em; opacity: 0.22; }
-.rs-profile-head { padding: 0 2rem; margin-top: -56px; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.rs-profile-head { position: relative; z-index: 1; padding: 0 2rem; margin-top: -56px; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 
 .rs-chat { display: grid; grid-template-columns: 220px minmax(0, 1fr); border: 2px solid var(--rs-rule-strong); min-height: 460px; }
 .rs-chat-list { border-right: 1px solid var(--rs-rule); }

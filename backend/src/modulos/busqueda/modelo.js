@@ -1,20 +1,23 @@
 // Consultas SQL de búsqueda (RF-09): publicaciones, usuarios y ejercicios,
 // filtrables por etiqueta de carrera.
 const pool = require('../../config/dbPostgre');
+const { esCarrera } = require('../../utils/validar');
 
 // Convierte el texto buscado en un patrón para ILIKE ("contiene", sin distinguir mayúsculas).
 // Los comodines % y _ del usuario se escapan para que se busquen como texto normal.
 const patron = (texto) => `%${texto.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
 
-// Etiquetas de carrera disponibles para el filtro: las de usuarios y las de publicaciones.
+// Etiquetas de carrera disponibles para el filtro: las de cuentas activas y las de publicaciones visibles.
+// Las de publicaciones pendientes, rechazadas o deshabilitadas no se muestran (moderación previa), y se
+// descartan las etiquetas que no son un nombre (por ejemplo, «12345678» guardado antes de validarlas).
 async function carreras() {
     const resultado = await pool.query(
-        `SELECT carrera FROM usuarios WHERE carrera IS NOT NULL
+        `SELECT carrera FROM usuarios WHERE carrera IS NOT NULL AND estado = 'activa'
          UNION
-         SELECT carrera FROM publicaciones WHERE carrera IS NOT NULL
+         SELECT carrera FROM publicaciones WHERE carrera IS NOT NULL AND estado = 'activa'
          ORDER BY carrera`
     );
-    return resultado.rows.map((fila) => fila.carrera);
+    return resultado.rows.map((fila) => fila.carrera).filter(esCarrera);
 }
 
 // Publicaciones activas. Cada filtro en null no se aplica ("$1 IS NULL OR ...").

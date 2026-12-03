@@ -268,6 +268,8 @@ La API se probó contra un servidor local y una base de datos temporal:
 | Endurecimiento: cuentas deshabilitadas, cabeceras, límite de intentos, validación | 1 script en Node.js (26 casos) | 26 de 26 aprobados |
 | Mensajes de chat: API y tiempo real con Socket.IO | 1 script en Node.js (18 casos) | 18 de 18 aprobados |
 | Moderación previa: pendiente, aprobar, rechazar, editar vuelve a revisión | 1 script en Node.js (21 casos) | 21 de 21 aprobados |
+| Carreras: validación del nombre y lista solo con cuentas activas y publicaciones visibles | 1 script en Node.js (12 casos) | 12 de 12 aprobados |
+| Caja blanca (unitarias, con cobertura) y caja negra (equivalencia, valores límite, tabla de decisión) | node:test (11 pruebas) y 1 script (43 casos) | 100 % de líneas y 98,6 % de ramas; 43 de 43 |
 | Calidad: requerimientos, permisos y reglas de negocio | Postman + Newman (150 pruebas, 685 verificaciones) | 98,7 % aprobadas (12-11, antes de las correcciones) |
 | Seguridad y robustez: inyección SQL, XSS, JWT, IDOR, concurrencia | Postman + Newman (207 pruebas, 1.149 verificaciones) | 97,0 % aprobadas (12-11, antes de las correcciones) |
 

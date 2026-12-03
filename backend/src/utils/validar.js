@@ -26,6 +26,13 @@ function rechazarNulos(req, res, next) {
     next();
 }
 
+// Una carrera es un nombre: debe tener al menos dos letras. Así no se aceptan etiquetas como «12345678»,
+// que después aparecerían en la lista de carreras de todos.
+const MENSAJE_CARRERA = 'La carrera debe ser un nombre, por ejemplo «Ingeniería en Informática».';
+function esCarrera(texto) {
+    return typeof texto === 'string' && (texto.match(/\p{L}/gu) || []).length >= 2;
+}
+
 // RF-01: valida los datos del registro. Exige texto en cada campo, quita los espacios sobrantes,
 // revisa el correo completo (no solo su final) y no acepta contraseñas formadas solo por espacios.
 function leerCuenta(cuerpo) {
@@ -46,6 +53,8 @@ function leerCuenta(cuerpo) {
         errores.push('La contraseña admite como máximo 72 caracteres'); // bcrypt solo usa 72 bytes
     } else if (datos.nombre.length > 120 || (datos.carrera && datos.carrera.length > 120)) {
         errores.push('El nombre y la carrera admiten como máximo 120 caracteres');
+    } else if (datos.carrera && !esCarrera(datos.carrera)) {
+        errores.push(MENSAJE_CARRERA);
     }
     return { errores, datos };
 }
@@ -79,6 +88,9 @@ const LIMITES_PUBLICACION = { titulo: 200, carrera: 120, asignatura: 120, seccio
 // Solo copia los campos esperados: cualquier otro dato del cliente se ignora.
 function leerPublicacion(cuerpo) {
     const errores = revisarTextos(cuerpo, LIMITES_PUBLICACION);
+    if (typeof cuerpo.carrera === 'string' && cuerpo.carrera.trim() && !esCarrera(cuerpo.carrera)) {
+        errores.push(MENSAJE_CARRERA);
+    }
     const datos = {};
     for (const campo of Object.keys(LIMITES_PUBLICACION)) {
         if (typeof cuerpo[campo] === 'string') {
@@ -107,5 +119,5 @@ function textoOpcional(valor, maximo) {
 
 module.exports = {
     leerId, revisarTextos, esOpcion, leerPublicacion, leerPublicacionLibre, textoOpcional,
-    rechazarNulos, leerCuenta
+    rechazarNulos, leerCuenta, esCarrera
 };
