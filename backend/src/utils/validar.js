@@ -26,12 +26,13 @@ function rechazarNulos(req, res, next) {
     next();
 }
 
-// Una carrera es un nombre: debe tener al menos dos letras. Así no se aceptan etiquetas como «12345678»,
-// que después aparecerían en la lista de carreras de todos.
+// El nombre de una persona o de una carrera debe tener al menos dos letras. Así no se aceptan
+// textos como «25522» o «12345678», que después se mostrarían a todos.
 const MENSAJE_CARRERA = 'La carrera debe ser un nombre, por ejemplo «Ingeniería en Informática».';
-function esCarrera(texto) {
+function tieneLetras(texto) {
     return typeof texto === 'string' && (texto.match(/\p{L}/gu) || []).length >= 2;
 }
+const esCarrera = tieneLetras;
 
 // RF-01: valida los datos del registro. Exige texto en cada campo, quita los espacios sobrantes,
 // revisa el correo completo (no solo su final) y no acepta contraseñas formadas solo por espacios.
@@ -53,6 +54,8 @@ function leerCuenta(cuerpo) {
         errores.push('La contraseña admite como máximo 72 caracteres'); // bcrypt solo usa 72 bytes
     } else if (datos.nombre.length > 120 || (datos.carrera && datos.carrera.length > 120)) {
         errores.push('El nombre y la carrera admiten como máximo 120 caracteres');
+    } else if (!tieneLetras(datos.nombre)) {
+        errores.push('El nombre debe tener letras, por ejemplo «Camila Torres».');
     } else if (datos.carrera && !esCarrera(datos.carrera)) {
         errores.push(MENSAJE_CARRERA);
     }
