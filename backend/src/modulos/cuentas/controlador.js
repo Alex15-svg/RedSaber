@@ -22,6 +22,10 @@ async function registrar(req, res) {
 
     const c = correo;
     const ocupacion = CORREOS_ADMIN.includes(c) ? 'administrador' : CORREOS_DOCENTES.includes(c) ? 'docente' : 'estudiante';
+    // Un estudiante debe indicar su carrera: se usa para filtrar y mostrar su contenido.
+    // Docentes y administración pueden dejarla vacía.
+    if (ocupacion === 'estudiante' && !carrera)
+      return res.status(400).json({ error: 'Indica tu carrera: es obligatoria para estudiantes.' });
     const contrasenaHash = await bcrypt.hash(contrasena, 10);
     const usuario = await modelo.crearUsuario({ nombre, correo, contrasenaHash, ocupacion, carrera });
     res.status(201).json({ mensaje: 'Cuenta creada', usuario });

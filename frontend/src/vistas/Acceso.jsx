@@ -48,7 +48,13 @@ export function Acceso({ modoInicial = 'ingresar' }) {
             let ok = exigir(d, [['nombre', 'Escribe tu nombre.']], marcar);
             if (!correo.toLowerCase().endsWith('@inacapmail.cl')) { marcar('correo', 'Usa tu correo @inacapmail.cl.'); ok = false; }
             if (!claveNueva() || !ok) return;
-            await api('POST', '/cuentas/registro', { nombre, correo, contrasena: d.get('contrasena'), carrera: carrera || null });
+            try {
+                await api('POST', '/cuentas/registro', { nombre, correo, contrasena: d.get('contrasena'), carrera: carrera || null });
+            } catch (e) {
+                // El servidor sabe si el correo es de un estudiante (la carrera es obligatoria) o de un docente.
+                if (e.status === 400 && /carrera/i.test(e.message)) return marcar('carrera', e.message);
+                throw e;
+            }
             await ingresar(correo, d.get('contrasena'));
         } else if (modo === 'recuperar') {
             if (!exigir(d, [['correo', 'Escribe tu correo institucional.']], marcar)) return;
@@ -86,7 +92,7 @@ export function Acceso({ modoInicial = 'ingresar' }) {
                                                   ayuda="Llega a tu correo. Sin servidor de correo configurado, aparece en la consola del servidor." />}
                 {['ingresar', 'apelar'].includes(modo) && clave(false)}
                 {['crear', 'restablecer'].includes(modo) && clave(true)}
-                {modo === 'crear' && <Campo nombre="carrera" etiqueta="Carrera" list="lista-carreras" error={errores.carrera} />}
+                {modo === 'crear' && <Campo nombre="carrera" etiqueta="Carrera" list="lista-carreras" ayuda="Obligatoria para estudiantes." error={errores.carrera} />}
                 {modo === 'crear' && <datalist id="lista-carreras">{CARRERAS.map((c) => <option key={c} value={c} />)}</datalist>}
                 {modo === 'apelar' && <Campo nombre="justificacion" etiqueta="Justificación" como="textarea" rows={4} error={errores.justificacion} />}
                 <Enviar ocupado={ocupado} error={errores.general}>{textosBoton[modo]}</Enviar>
